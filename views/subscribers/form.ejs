@@ -1,0 +1,95 @@
+<div class="card">
+  <div class="card-header"><i class="bi bi-<%= subscriber && subscriber.id ? 'pencil' : 'plus-lg' %>"></i> <%= title %></div>
+  <div class="card-body">
+    <% if (errors.length > 0) { %>
+      <div class="alert alert-danger">
+        <% errors.forEach(function(e) { %><p class="mb-0"><%= e %></p><% }); %>
+      </div>
+    <% } %>
+    <form method="POST" action="<%= subscriber && subscriber.id ? '/subscribers/' + subscriber.id + '/edit' : '/subscribers/new' %>">
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label class="form-label">اسم المشترك <span class="text-danger">*</span></label>
+          <input type="text" name="name" class="form-control" value="<%= subscriber ? subscriber.name : '' %>" required>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">رقم الهاتف <span class="text-danger">*</span></label>
+          <input type="text" name="phone" class="form-control" value="<%= subscriber ? subscriber.phone : '' %>" required>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">الخط الرئيسي</label>
+          <select name="line_id" class="form-select">
+            <option value="">بدون خط</option>
+            <% lines.forEach(function(l) { %>
+            <option value="<%= l.id %>" <%= subscriber && subscriber.line_id == l.id ? 'selected' : '' %>><%= l.line_number %> (<%= l.type === 'emerald_3000' ? '3000' : '1500' %>)</option>
+            <% }); %>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-3 mb-3">
+          <label class="form-label">باقة جاهزة</label>
+          <select name="package_id" class="form-select" id="packageSelect">
+            <option value="">باقة مخصصة</option>
+            <% packages.forEach(function(p) { %>
+            <option value="<%= p.id %>" data-price="<%= p.price %>" data-minutes="<%= p.minutes %>" data-internet="<%= p.internet_mb %>" <%= subscriber && subscriber.package_id == p.id ? 'selected' : '' %>><%= p.name %> - <%= p.price %> ج</option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="col-md-3 mb-3">
+          <label class="form-label">مبلغ الباقة</label>
+          <input type="number" name="package_price" id="packagePrice" class="form-control" value="<%= subscriber ? subscriber.package_price : '0' %>" step="0.01">
+        </div>
+        <div class="col-md-3 mb-3">
+          <label class="form-label">الدقائق</label>
+          <input type="number" name="package_minutes" id="packageMinutes" class="form-control" value="<%= subscriber ? subscriber.package_minutes : '0' %>">
+        </div>
+        <div class="col-md-3 mb-3">
+          <label class="form-label">الإنترنت (م.ب)</label>
+          <input type="number" name="package_internet_mb" id="packageInternet" class="form-control" value="<%= subscriber ? subscriber.package_internet_mb : '0' %>">
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label class="form-label">موعد التجديد <span class="text-danger">*</span></label>
+          <select name="renewal_day" class="form-select" required>
+            <option value="">اختر الموعد</option>
+            <option value="1" <%= subscriber && subscriber.renewal_day == 1 ? 'selected' : '' %>>يوم 1</option>
+            <option value="15" <%= subscriber && subscriber.renewal_day == 15 ? 'selected' : '' %>>يوم 15</option>
+          </select>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">تاريخ البدء</label>
+          <input type="date" name="start_date" class="form-control" value="<%= subscriber ? subscriber.start_date : '' %>">
+        </div>
+        <% if (subscriber && subscriber.id) { %>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">الحالة</label>
+          <select name="is_active" class="form-select">
+            <option value="1" <%= subscriber.is_active == 1 ? 'selected' : '' %>>نشط</option>
+            <option value="0" <%= subscriber.is_active == 0 ? 'selected' : '' %>>غير نشط</option>
+          </select>
+        </div>
+        <% } %>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">ملاحظات</label>
+        <textarea name="notes" class="form-control" rows="2"><%= subscriber ? subscriber.notes : '' %></textarea>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> حفظ</button>
+        <a href="/subscribers" class="btn btn-secondary">إلغاء</a>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+document.getElementById('packageSelect')?.addEventListener('change', function() {
+  var opt = this.options[this.selectedIndex];
+  if (opt && opt.dataset.price) {
+    document.getElementById('packagePrice').value = opt.dataset.price;
+    document.getElementById('packageMinutes').value = opt.dataset.minutes;
+    document.getElementById('packageInternet').value = opt.dataset.internet;
+  }
+});
+</script>

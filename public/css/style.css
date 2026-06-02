@@ -1,0 +1,49 @@
+body {
+  background-color: #f5f7fa;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+.navbar-brand {
+  font-weight: bold;
+}
+.card {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  border: none;
+  margin-bottom: 20px;
+}
+.card-header {
+  background-color: #fff;
+  border-bottom: 2px solid #f0f0f0;
+  font-weight: 600;
+  border-radius: 12px 12px 0 0 !important;
+}
+.stat-card {
+  transition: transform 0.2s;
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+}
+.stat-icon {
+  font-size: 2.5rem;
+  opacity: 0.2;
+}
+.table th {
+  font-weight: 600;
+  color: #495057;
+  border-top: none;
+}
+.badge {
+  font-weight: 500;
+}
+.sidebar {
+  background: #fff;
+  border-radius: 12px;
+  padding: 15px;
+}
+.footer-text {
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+.search-box {
+  max-width: 300px;
+}

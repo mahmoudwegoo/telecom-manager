@@ -1,0 +1,83 @@
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>كل المهام</span>
+    <a href="/tasks/new" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> إضافة مهمة</a>
+  </div>
+  <div class="card-body">
+    <form method="GET" class="row g-2">
+      <div class="col-md-3">
+        <select name="status" class="form-select" onchange="this.form.submit()">
+          <option value="">كل الحالات</option>
+          <option value="pending" <%= filters.status === 'pending' ? 'selected' : '' %>>معلقة</option>
+          <option value="in_progress" <%= filters.status === 'in_progress' ? 'selected' : '' %>>قيد التنفيذ</option>
+          <option value="completed" <%= filters.status === 'completed' ? 'selected' : '' %>>مكتملة</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="task_type" class="form-select" onchange="this.form.submit()">
+          <option value="">كل الأنواع</option>
+          <option value="discount" <%= filters.taskType === 'discount' ? 'selected' : '' %>>خصم</option>
+          <option value="invoice" <%= filters.taskType === 'invoice' ? 'selected' : '' %>>فاتورة</option>
+          <option value="points" <%= filters.taskType === 'points' ? 'selected' : '' %>>نقاط</option>
+          <option value="voucher" <%= filters.taskType === 'voucher' ? 'selected' : '' %>>قسيمة مشتريات</option>
+          <option value="communication" <%= filters.taskType === 'communication' ? 'selected' : '' %>>تواصل</option>
+          <option value="general" <%= filters.taskType === 'general' ? 'selected' : '' %>>عام</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <a href="/tasks" class="btn btn-outline-secondary">إعادة تعيين</a>
+      </div>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>المهمة</th>
+          <th>النوع</th>
+          <th>الخط</th>
+          <th>تاريخ الاستحقاق</th>
+          <th>مسؤول</th>
+          <th>الحالة</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (tasks.length === 0) { %>
+        <tr><td colspan="7" class="text-center text-muted py-4">لا توجد مهام</td></tr>
+        <% } else { %>
+          <% tasks.forEach(function(t) { %>
+          <tr>
+            <td><a href="/tasks/<%= t.id %>/edit"><%= t.title %></a></td>
+            <td><span class="badge bg-<%= t.task_type === 'discount' ? 'warning' : t.task_type === 'invoice' ? 'danger' : t.task_type === 'points' ? 'info' : t.task_type === 'voucher' ? 'success' : t.task_type === 'communication' ? 'primary' : 'secondary' %>">
+              <%= t.task_type === 'discount' ? 'خصم' : t.task_type === 'invoice' ? 'فاتورة' : t.task_type === 'points' ? 'نقاط' : t.task_type === 'voucher' ? 'قسيمة' : t.task_type === 'communication' ? 'تواصل' : 'عام' %>
+            </span></td>
+            <td><%= t.line_number || '-' %></td>
+            <td><%= t.due_date || '-' %></td>
+            <td><%= t.assigned_to_name || '-' %></td>
+            <td>
+              <span class="badge bg-<%= t.status === 'completed' ? 'success' : t.status === 'in_progress' ? 'primary' : 'warning' %>">
+                <%= t.status === 'completed' ? 'مكتملة' : t.status === 'in_progress' ? 'قيد التنفيذ' : 'معلقة' %>
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <% if (t.status !== 'completed') { %>
+                <form method="POST" action="/tasks/<%= t.id %>/status" style="display:inline">
+                  <input type="hidden" name="status" value="<%= t.status === 'in_progress' ? 'completed' : 'in_progress' %>">
+                  <button class="btn btn-sm btn-outline-success" title="<%= t.status === 'in_progress' ? 'إكمال' : 'بدء' %>"><i class="bi bi-<%= t.status === 'in_progress' ? 'check-lg' : 'play' %>"></i></button>
+                </form>
+                <% } %>
+                <a href="/tasks/<%= t.id %>/edit" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                <form method="POST" action="/tasks/<%= t.id %>/delete" style="display:inline" onsubmit="return confirm('حذف المهمة؟')">
+                  <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          <% }); %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

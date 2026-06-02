@@ -1,0 +1,43 @@
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>كل الخطوط الرئيسية</span>
+    <a href="/lines/new" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> إضافة خط</a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>رقم الخط</th>
+            <th>النوع</th>
+            <th>صاحب الخط</th>
+            <th>موعد التجديد</th>
+            <th>المشتركين</th>
+            <th>السعة</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (lines.length === 0) { %>
+          <tr><td colspan="7" class="text-center text-muted py-4">لا توجد خطوط</td></tr>
+          <% } else { %>
+            <% lines.forEach(function(line) { %>
+            <tr>
+              <td><a href="/lines/<%= line.id %>"><%= line.line_number %></a></td>
+              <td><span class="badge bg-<%= line.type === 'emerald_3000' ? 'primary' : 'success' %>"><%= line.type === 'emerald_3000' ? 'إيمرالد 3000' : 'إيمرالد 1500' %></span></td>
+              <td><%= line.owner_name %></td>
+              <td><span class="badge bg-info">يوم <%= line.renewal_day %></span></td>
+              <td><%= line.subscriber_count %></td>
+              <td><%= line.subscriber_count %> / <%= line.max_subscribers %></td>
+              <td>
+                <a href="/lines/<%= line.id %>" class="btn btn-sm btn-outline-info"><i class="bi bi-eye"></i></a>
+                <a href="/lines/<%= line.id %>/edit" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+              </td>
+            </tr>
+            <% }); %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

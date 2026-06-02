@@ -1,0 +1,86 @@
+<div class="card">
+  <div class="card-header"><i class="bi bi-<%= task && task.id ? 'pencil' : 'plus-lg' %>"></i> <%= title %></div>
+  <div class="card-body">
+    <% if (errors.length > 0) { %>
+      <div class="alert alert-danger">
+        <% errors.forEach(function(e) { %><p class="mb-0"><%= e %></p><% }); %>
+      </div>
+    <% } %>
+    <form method="POST" action="<%= task && task.id ? '/tasks/' + task.id + '/edit' : '/tasks/new' %>">
+      <div class="row">
+        <div class="col-md-8 mb-3">
+          <label class="form-label">عنوان المهمة <span class="text-danger">*</span></label>
+          <input type="text" name="title" class="form-control" value="<%= task ? task.title : '' %>" required>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">النوع</label>
+          <select name="task_type" class="form-select">
+            <option value="general" <%= task && task.task_type === 'general' ? 'selected' : '' %>>عام</option>
+            <option value="discount" <%= task && task.task_type === 'discount' ? 'selected' : '' %>>خصم (هوم فور جي / أرضي)</option>
+            <option value="invoice" <%= task && task.task_type === 'invoice' ? 'selected' : '' %>>فاتورة خط</option>
+            <option value="points" <%= task && task.task_type === 'points' ? 'selected' : '' %>>نقاط</option>
+            <option value="voucher" <%= task && task.task_type === 'voucher' ? 'selected' : '' %>>قسيمة مشتريات</option>
+            <option value="communication" <%= task && task.task_type === 'communication' ? 'selected' : '' %>>تواصل مع العملاء</option>
+          </select>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">الوصف</label>
+        <textarea name="description" class="form-control" rows="3"><%= task ? task.description : '' %></textarea>
+      </div>
+      <div class="row">
+        <div class="col-md-3 mb-3">
+          <label class="form-label">الخط المرتبط</label>
+          <select name="related_line_id" class="form-select">
+            <option value="">بدون</option>
+            <% lines.forEach(function(l) { %>
+            <option value="<%= l.id %>" <%= (task && task.related_line_id == l.id) || (lineId && lineId == l.id) ? 'selected' : '' %>><%= l.line_number %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="col-md-3 mb-3">
+          <label class="form-label">تاريخ الاستحقاق</label>
+          <input type="date" name="due_date" class="form-control" value="<%= task ? task.due_date : '' %>">
+        </div>
+        <div class="col-md-3 mb-3">
+          <label class="form-label">مسؤول</label>
+          <select name="assigned_to" class="form-select">
+            <option value="">غير محدد</option>
+            <% users.forEach(function(u) { %>
+            <option value="<%= u.id %>" <%= task && task.assigned_to == u.id ? 'selected' : '' %>><%= u.name %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="col-md-3 mb-3">
+          <label class="form-label">الأولوية</label>
+          <select name="priority" class="form-select">
+            <option value="low" <%= task && task.priority === 'low' ? 'selected' : '' %>>منخفضة</option>
+            <option value="medium" <%= !task || task.priority === 'medium' ? 'selected' : '' %>>متوسطة</option>
+            <option value="high" <%= task && task.priority === 'high' ? 'selected' : '' %>>عالية</option>
+          </select>
+        </div>
+      </div>
+      <% if (task && task.id) { %>
+      <div class="row">
+        <div class="col-md-3 mb-3">
+          <label class="form-label">الحالة</label>
+          <select name="status" class="form-select">
+            <option value="pending" <%= task.status === 'pending' ? 'selected' : '' %>>معلقة</option>
+            <option value="in_progress" <%= task.status === 'in_progress' ? 'selected' : '' %>>قيد التنفيذ</option>
+            <option value="completed" <%= task.status === 'completed' ? 'selected' : '' %>>مكتملة</option>
+            <option value="cancelled" <%= task.status === 'cancelled' ? 'selected' : '' %>>ملغية</option>
+          </select>
+        </div>
+      </div>
+      <% } %>
+      <div class="mb-3">
+        <label class="form-label">ملاحظات</label>
+        <textarea name="notes" class="form-control" rows="2"><%= task ? task.notes : '' %></textarea>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> حفظ</button>
+        <a href="/tasks" class="btn btn-secondary">إلغاء</a>
+      </div>
+    </form>
+  </div>
+</div>

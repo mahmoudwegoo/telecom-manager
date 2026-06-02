@@ -1,0 +1,162 @@
+<div class="row mb-4">
+  <div class="col-md-3">
+    <div class="card stat-card bg-primary text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h6 class="card-title">الخطوط النشطة</h6>
+            <h2 class="mb-0"><%= totalLines %></h2>
+          </div>
+          <i class="bi bi-telephone stat-icon"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card bg-success text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h6 class="card-title">المشتركين النشطين</h6>
+            <h2 class="mb-0"><%= totalSubscribers %></h2>
+          </div>
+          <i class="bi bi-people stat-icon"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card bg-warning text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h6 class="card-title">المهام المعلقة</h6>
+            <h2 class="mb-0"><%= totalTasks %></h2>
+          </div>
+          <i class="bi bi-list-check stat-icon"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card bg-info text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h6 class="card-title">مدفوعات هذا الشهر</h6>
+            <h2 class="mb-0"><%= totalPaymentsMonth.toLocaleString() %> ج</h2>
+          </div>
+          <i class="bi bi-cash-stack stat-icon"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">نظرة سريعة على التجديدات</div>
+      <div class="card-body">
+        <div class="row text-center">
+          <div class="col-6 border-start">
+            <h3 class="text-primary"><%= renewalsDay1.count %></h3>
+            <p class="text-muted mb-0">مشتركين تجديد يوم 1</p>
+            <small class="text-success"><%= renewalsDay1.total.toLocaleString() %> ج</small>
+          </div>
+          <div class="col-6">
+            <h3 class="text-primary"><%= renewalsDay15.count %></h3>
+            <p class="text-muted mb-0">مشتركين تجديد يوم 15</p>
+            <small class="text-success"><%= renewalsDay15.total.toLocaleString() %> ج</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">أنواع الخطوط</div>
+      <div class="card-body">
+        <div class="row text-center">
+          <% linesByType.forEach(function(lt) { %>
+          <div class="col-6">
+            <h3 class="text-primary"><%= lt.count %></h3>
+            <p class="text-muted mb-0"><%= lt.type === 'emerald_3000' ? 'إيمرالد 3000' : 'إيمرالد 1500' %></p>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>آخر المدفوعات</span>
+        <a href="/payments" class="btn btn-sm btn-outline-primary">عرض الكل</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>المشترك</th>
+              <th>المبلغ</th>
+              <th>طريقة الدفع</th>
+              <th>التاريخ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (recentPayments.length === 0) { %>
+            <tr><td colspan="4" class="text-center text-muted">لا توجد مدفوعات</td></tr>
+            <% } else { %>
+              <% recentPayments.forEach(function(p) { %>
+              <tr>
+                <td><%= p.subscriber_name %></td>
+                <td><%= p.amount.toLocaleString() %> ج</td>
+                <td><span class="badge bg-<%= p.payment_method === 'wallet' ? 'info' : 'secondary' %>"><%= p.payment_method === 'wallet' ? 'محفظة' : 'إنستاباي' %></span></td>
+                <td><%= p.payment_date %></td>
+              </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>المهام القادمة</span>
+        <a href="/tasks" class="btn btn-sm btn-outline-primary">عرض الكل</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>المهمة</th>
+              <th>النوع</th>
+              <th>تاريخ الاستحقاق</th>
+              <th>مسؤول</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (pendingTasks.length === 0) { %>
+            <tr><td colspan="4" class="text-center text-muted">لا توجد مهام معلقة</td></tr>
+            <% } else { %>
+              <% pendingTasks.forEach(function(t) { %>
+              <tr>
+                <td><%= t.title %></td>
+                <td><span class="badge bg-<%= t.task_type === 'discount' ? 'warning' : t.task_type === 'invoice' ? 'danger' : 'secondary' %>"><%= t.task_type === 'discount' ? 'خصم' : t.task_type === 'invoice' ? 'فاتورة' : t.task_type === 'points' ? 'نقاط' : t.task_type === 'voucher' ? 'قسيمة' : 'عام' %></span></td>
+                <td><%= t.due_date || '-' %></td>
+                <td><%= t.assigned_to_name || '-' %></td>
+              </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

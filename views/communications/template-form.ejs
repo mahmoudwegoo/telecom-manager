@@ -1,0 +1,31 @@
+<div class="card">
+  <div class="card-header"><i class="bi bi-<%= template && template.id ? 'pencil' : 'plus-lg' %>"></i> <%= title %></div>
+  <div class="card-body">
+    <form method="POST" action="<%= template && template.id ? '/communications/templates/' + template.id + '/edit' : '/communications/templates/new' %>">
+      <div class="mb-3">
+        <label class="form-label">اسم القالب <span class="text-danger">*</span></label>
+        <input type="text" name="name" class="form-control" value="<%= template ? template.name : '' %>" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">المحتوى <span class="text-danger">*</span></label>
+        <textarea name="content" class="form-control" rows="8" required><%= template ? template.content : '' %></textarea>
+        <div class="form-text">
+          استخدم: <code>{{name}}</code> لاسم المشترك، <code>{{price}}</code> لسعر الباقة، 
+          <code>{{renewal_day}}</code> ليوم التجديد، <code>{{month}}</code> للشهر
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">التصنيف</label>
+        <select name="category" class="form-select">
+          <option value="renewal_reminder" <%= template && template.category === 'renewal_reminder' ? 'selected' : '' %>>تذكير تجديد</option>
+          <option value="payment_confirmation" <%= template && template.category === 'payment_confirmation' ? 'selected' : '' %>>تأكيد دفع</option>
+          <option value="general" <%= !template || template.category === 'general' ? 'selected' : '' %>>عام</option>
+        </select>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> حفظ</button>
+        <a href="/communications/templates" class="btn btn-secondary">إلغاء</a>
+      </div>
+    </form>
+  </div>
+</div>

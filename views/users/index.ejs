@@ -1,0 +1,49 @@
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>فريق العمل</span>
+    <a href="/users/new" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> إضافة مستخدم</a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>الاسم</th>
+          <th>اسم المستخدم</th>
+          <th>الدور</th>
+          <th>الحالة</th>
+          <th>تاريخ الإنشاء</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% users.forEach(function(u) { %>
+        <tr>
+          <td><%= u.name %></td>
+          <td><%= u.username %></td>
+          <td>
+            <span class="badge bg-<%= u.role === 'admin' ? 'danger' : u.role === 'partner' ? 'primary' : 'secondary' %>">
+              <%= u.role === 'admin' ? 'مدير' : u.role === 'partner' ? 'شريك' : 'موظف' %>
+            </span>
+          </td>
+          <td>
+            <span class="badge bg-<%= u.is_active ? 'success' : 'secondary' %>">
+              <%= u.is_active ? 'نشط' : 'موقف' %>
+            </span>
+          </td>
+          <td><%= u.created_at %></td>
+          <td>
+            <a href="/users/<%= u.id %>/edit" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+            <% if (u.role !== 'admin') { %>
+            <form method="POST" action="/users/<%= u.id %>/toggle" style="display:inline" onsubmit="return confirm('<%= u.is_active ? 'تعطيل' : 'تفعيل' %> هذا المستخدم؟')">
+              <button class="btn btn-sm btn-outline-<%= u.is_active ? 'secondary' : 'success' %>">
+                <i class="bi bi-<%= u.is_active ? 'pause' : 'play' %>"></i>
+              </button>
+            </form>
+            <% } %>
+          </td>
+        </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,49 @@
+<div class="card">
+  <div class="card-header"><i class="bi bi-<%= user && user.id ? 'pencil' : 'plus-lg' %>"></i> <%= title %></div>
+  <div class="card-body">
+    <% if (errors.length > 0) { %>
+      <div class="alert alert-danger">
+        <% errors.forEach(function(e) { %><p class="mb-0"><%= e %></p><% }); %>
+      </div>
+    <% } %>
+    <form method="POST" action="<%= user && user.id ? '/users/' + user.id + '/edit' : '/users/new' %>">
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">الاسم <span class="text-danger">*</span></label>
+          <input type="text" name="name" class="form-control" value="<%= user ? user.name : '' %>" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">اسم المستخدم <span class="text-danger">*</span></label>
+          <input type="text" name="username" class="form-control" value="<%= user ? user.username : '' %>" required>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">كلمة المرور <%= !user ? '<span class="text-danger">*</span>' : '<small class="text-muted">(اتركه فارغاً إن لم ترد التغيير)</small>' %></label>
+          <input type="password" name="password" class="form-control" <%= !user ? 'required' : '' %>>
+        </div>
+        <div class="col-md-3 mb-3">
+          <label class="form-label">الدور</label>
+          <select name="role" class="form-select">
+            <option value="employee" <%= user && user.role === 'employee' ? 'selected' : '' %>>موظف</option>
+            <option value="partner" <%= user && user.role === 'partner' ? 'selected' : '' %>>شريك</option>
+            <option value="admin" <%= user && user.role === 'admin' ? 'selected' : '' %>>مدير</option>
+          </select>
+        </div>
+        <% if (user && user.id) { %>
+        <div class="col-md-3 mb-3">
+          <label class="form-label">الحالة</label>
+          <select name="is_active" class="form-select">
+            <option value="1" <%= user.is_active == 1 ? 'selected' : '' %>>نشط</option>
+            <option value="0" <%= user.is_active == 0 ? 'selected' : '' %>>موقف</option>
+          </select>
+        </div>
+        <% } %>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> حفظ</button>
+        <a href="/users" class="btn btn-secondary">إلغاء</a>
+      </div>
+    </form>
+  </div>
+</div>

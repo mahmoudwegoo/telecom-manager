@@ -1,0 +1,88 @@
+<div class="row">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>تجديد يوم 1</span>
+        <a href="/renewals/reminders/1" class="btn btn-sm btn-outline-primary"><i class="bi bi-bell"></i> تذكيرات</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>الهاتف</th>
+              <th>الخط</th>
+              <th>المبلغ</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (day1Subscribers.length === 0) { %>
+            <tr><td colspan="5" class="text-center text-muted">لا يوجد مشتركين</td></tr>
+            <% } else { %>
+              <% day1Subscribers.forEach(function(s) { %>
+              <% var remaining = s.package_price - (s.paid_amount || 0); %>
+              <tr class="<%= remaining <= 0 ? 'table-success' : '' %>">
+                <td><%= s.name %></td>
+                <td><%= s.phone %></td>
+                <td><%= s.line_number || '-' %></td>
+                <td><%= s.package_price %> ج</td>
+                <td>
+                  <% if (remaining <= 0) { %>
+                    <span class="badge bg-success">تم</span>
+                  <% } else { %>
+                    <span class="badge bg-danger"><%= remaining.toLocaleString() %> ج</span>
+                  <% } %>
+                </td>
+              </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>تجديد يوم 15</span>
+        <a href="/renewals/reminders/15" class="btn btn-sm btn-outline-primary"><i class="bi bi-bell"></i> تذكيرات</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>الهاتف</th>
+              <th>الخط</th>
+              <th>المبلغ</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (day15Subscribers.length === 0) { %>
+            <tr><td colspan="5" class="text-center text-muted">لا يوجد مشتركين</td></tr>
+            <% } else { %>
+              <% day15Subscribers.forEach(function(s) { %>
+              <% var remaining = s.package_price - (s.paid_amount || 0); %>
+              <tr class="<%= remaining <= 0 ? 'table-success' : '' %>">
+                <td><%= s.name %></td>
+                <td><%= s.phone %></td>
+                <td><%= s.line_number || '-' %></td>
+                <td><%= s.package_price %> ج</td>
+                <td>
+                  <% if (remaining <= 0) { %>
+                    <span class="badge bg-success">تم</span>
+                  <% } else { %>
+                    <span class="badge bg-danger"><%= remaining.toLocaleString() %> ج</span>
+                  <% } %>
+                </td>
+              </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

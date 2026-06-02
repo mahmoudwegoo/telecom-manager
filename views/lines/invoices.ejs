@@ -1,0 +1,76 @@
+<div class="row">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>فواتير الخط <%= line.line_number %> - <%= line.owner_name %></span>
+        <a href="/lines/<%= line.id %>" class="btn btn-sm btn-outline-primary">رجوع للخط</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>الشهر</th>
+              <th>المبلغ</th>
+              <th>الحالة</th>
+              <th>ملاحظات</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (invoices.length === 0) { %>
+            <tr><td colspan="5" class="text-center text-muted py-4">لا توجد فواتير</td></tr>
+            <% } else { %>
+              <% invoices.forEach(function(i) { %>
+              <tr class="<%= i.status === 'returned' ? 'table-success' : i.status === 'pending' ? 'table-warning' : '' %>">
+                <td><%= i.invoice_month %></td>
+                <td><strong><%= i.amount.toLocaleString() %> ج</strong></td>
+                <td>
+                  <span class="badge bg-<%= i.status === 'returned' ? 'success' : i.status === 'resolved' ? 'primary' : 'warning' %>">
+                    <%= i.status === 'returned' ? 'مرتجع' : i.status === 'resolved' ? 'تم' : 'معلق' %>
+                  </span>
+                </td>
+                <td><%= i.notes || '-' %></td>
+                <td>
+                  <form method="POST" action="/lines/<%= line.id %>/invoices/status/<%= i.id %>" style="display:inline">
+                    <select name="status" class="form-select form-select-sm d-inline w-auto" onchange="this.form.submit()">
+                      <option value="pending" <%= i.status === 'pending' ? 'selected' : '' %>>معلق</option>
+                      <option value="returned" <%= i.status === 'returned' ? 'selected' : '' %>>مرتجع</option>
+                      <option value="resolved" <%= i.status === 'resolved' ? 'selected' : '' %>>تم</option>
+                    </select>
+                  </form>
+                  <form method="POST" action="/lines/<%= line.id %>/invoices/delete/<%= i.id %>" style="display:inline" onsubmit="return confirm('حذف الفاتورة؟')">
+                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">إضافة فاتورة</div>
+      <div class="card-body">
+        <div class="mb-3"><strong>إجمالي المعلق:</strong> <span class="text-danger"><%= totalPending.toLocaleString() %> ج</span></div>
+        <form method="POST" action="/lines/<%= line.id %>/invoices/new">
+          <div class="mb-2">
+            <label class="form-label small">الشهر</label>
+            <input type="month" name="invoice_month" class="form-control" value="<%= new Date().toISOString().slice(0,7) %>" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">المبلغ</label>
+            <input type="number" name="amount" class="form-control" step="0.01" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">ملاحظات</label>
+            <input type="text" name="notes" class="form-control">
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> إضافة فاتورة</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

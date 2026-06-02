@@ -1,0 +1,72 @@
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>كل المشتركين</span>
+    <a href="/subscribers/new" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> إضافة مشترك</a>
+  </div>
+  <div class="card-body">
+    <form method="GET" class="row g-2 mb-3">
+      <div class="col-md-3">
+        <select name="renewal_day" class="form-select" onchange="this.form.submit()">
+          <option value="">كل مواعيد التجديد</option>
+          <option value="1" <%= filters.renewalDay == '1' ? 'selected' : '' %>>يوم 1</option>
+          <option value="15" <%= filters.renewalDay == '15' ? 'selected' : '' %>>يوم 15</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="line_id" class="form-select" onchange="this.form.submit()">
+          <option value="">كل الخطوط</option>
+          <% lines.forEach(function(l) { %>
+          <option value="<%= l.id %>" <%= filters.lineId == l.id ? 'selected' : '' %>><%= l.line_number %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <div class="input-group">
+          <input type="text" name="search" class="form-control" placeholder="بحث بالاسم أو رقم الهاتف..." value="<%= filters.search || '' %>">
+          <button class="btn btn-outline-primary"><i class="bi bi-search"></i></button>
+        </div>
+      </div>
+      <div class="col-md-2">
+        <a href="/subscribers" class="btn btn-outline-secondary w-100">إعادة تعيين</a>
+      </div>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>الاسم</th>
+            <th>رقم الهاتف</th>
+            <th>الخط الرئيسي</th>
+            <th>الباقة</th>
+            <th>المبلغ</th>
+            <th>التجديد</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (subscribers.length === 0) { %>
+          <tr><td colspan="7" class="text-center text-muted py-4">لا يوجد مشتركين</td></tr>
+          <% } else { %>
+            <% subscribers.forEach(function(s) { %>
+            <tr>
+              <td><%= s.name %></td>
+              <td><%= s.phone %></td>
+              <td><%= s.line_number || '-' %></td>
+              <td><%= s.package_minutes %> د + <%= s.package_internet_mb %> م.ب</td>
+              <td><%= s.package_price %> ج</td>
+              <td><span class="badge bg-info">يوم <%= s.renewal_day %></span></td>
+              <td>
+                <a href="/subscribers/<%= s.id %>/edit" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                <a href="/subscribers/<%= s.id %>/payments" class="btn btn-sm btn-outline-info"><i class="bi bi-cash"></i></a>
+                <a href="/payments/new?subscriber_id=<%= s.id %>" class="btn btn-sm btn-outline-success"><i class="bi bi-plus-circle"></i></a>
+              </td>
+            </tr>
+            <% }); %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,75 @@
+<div class="row mb-3">
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <h5 class="text-muted">إجمالي الشهر</h5>
+        <h3 class="text-primary"><%= totalMonth.toLocaleString() %> ج</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <h5 class="text-muted">محفظة</h5>
+        <h3 class="text-info"><%= walletTotal.toLocaleString() %> ج</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <h5 class="text-muted">إنستاباي</h5>
+        <h3 class="text-secondary"><%= instapayTotal.toLocaleString() %> ج</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>كل المدفوعات</span>
+    <a href="/payments/new" class="btn btn-success btn-sm"><i class="bi bi-plus-lg"></i> تسجيل دفعة</a>
+  </div>
+  <div class="card-body">
+    <form method="GET" class="row g-2">
+      <div class="col-md-3">
+        <input type="month" name="month" class="form-control" value="<%= currentMonth %>" onchange="this.form.submit()">
+      </div>
+      <div class="col-md-2">
+        <a href="/payments" class="btn btn-outline-secondary">إعادة تعيين</a>
+      </div>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>المشترك</th>
+          <th>رقم الهاتف</th>
+          <th>المبلغ</th>
+          <th>طريقة الدفع</th>
+          <th>التاريخ</th>
+          <th>شهر التجديد</th>
+          <th>تم بواسطة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (payments.length === 0) { %>
+        <tr><td colspan="7" class="text-center text-muted py-4">لا توجد مدفوعات</td></tr>
+        <% } else { %>
+          <% payments.forEach(function(p) { %>
+          <tr>
+            <td><%= p.subscriber_name %></td>
+            <td><%= p.subscriber_phone %></td>
+            <td><strong><%= p.amount.toLocaleString() %> ج</strong></td>
+            <td><span class="badge bg-<%= p.payment_method === 'wallet' ? 'info' : 'secondary' %>"><%= p.payment_method === 'wallet' ? 'محفظة' : 'إنستاباي' %></span></td>
+            <td><%= p.payment_date %></td>
+            <td><%= p.renewal_period || '-' %></td>
+            <td><%= p.recorded_by_name || '-' %></td>
+          </tr>
+          <% }); %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

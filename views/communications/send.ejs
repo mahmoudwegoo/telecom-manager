@@ -1,0 +1,87 @@
+<div class="row">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">إرسال رسالة إلى <%= subscriber.name %></div>
+      <div class="card-body">
+        <div class="mb-3">
+          <strong>رقم الهاتف:</strong> <span dir="ltr"><%= subscriber.phone %></span>
+          <span class="mx-2">|</span>
+          <strong>الخط:</strong> <%= subscriber.line_number || '-' %>
+          <span class="mx-2">|</span>
+          <strong>الباقة:</strong> <%= subscriber.package_price %> ج
+          <span class="mx-2">|</span>
+          <strong>التجديد:</strong> يوم <%= subscriber.renewal_day %>
+        </div>
+
+        <hr>
+
+        <div class="mb-3">
+          <label class="form-label">اختر قالب رسالة</label>
+          <select class="form-select" id="templateSelect" onchange="loadTemplate(this)">
+            <option value="">-- كتابة رسالة مخصصة --</option>
+            <% templates.forEach(function(t) { %>
+            <option value="<%= t.content.replace(/{{/g, '\\{\\{').replace(/}}/g, '\\}\\}') %>"><%= t.name %> (<%= t.category %>)</option>
+            <% }); %>
+          </select>
+        </div>
+
+        <form method="POST" action="/communications/send/<%= subscriber.id %>">
+          <div class="mb-3">
+            <label class="form-label">الرسالة</label>
+            <textarea name="message" id="messageText" class="form-control" rows="8" required></textarea>
+            <div class="form-text">
+              استخدم المتغيرات التالية: 
+              <code>{name}</code> = اسم المشترك
+              <code>{price}</code> = سعر الباقة
+              <code>{renewal_day}</code> = يوم التجديد
+              <code>{month}</code> = الشهر الحالي
+            </div>
+          </div>
+          <input type="hidden" name="type" value="whatsapp">
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> تسجيل الرسالة</button>
+            <a href="https://wa.me/2<%= subscriber.phone %>?text=<%= encodeURIComponent('السلام عليكم') %>" target="_blank" class="btn btn-success"><i class="bi bi-whatsapp"></i> فتح واتساب</a>
+            <a href="/communications" class="btn btn-secondary">رجوع</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">القوالب المتاحة</div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          <% templates.forEach(function(t) { %>
+          <button type="button" class="list-group-item list-group-item-action" onclick="loadTemplateContent('<%= t.content.replace(/'/g, "\\'").replace(/"/g, '&quot;') %>')">
+            <strong><%= t.name %></strong>
+            <br><small class="text-muted"><%= t.content.substring(0, 60) %>...</small>
+          </button>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function loadTemplate(sel) {
+  if (sel.value) {
+    var msg = sel.value;
+    msg = msg.replace(/\{\{name\}\}/g, '<%= subscriber.name %>');
+    msg = msg.replace(/\{\{price\}\}/g, '<%= subscriber.package_price %>');
+    msg = msg.replace(/\{\{renewal_day\}\}/g, '<%= subscriber.renewal_day %>');
+    msg = msg.replace(/\{\{month\}\}/g, '<%= now %>');
+    document.getElementById('messageText').value = msg;
+  }
+}
+
+function loadTemplateContent(content) {
+  var msg = content;
+  msg = msg.replace(/\{\{name\}\}/g, '<%= subscriber.name %>');
+  msg = msg.replace(/\{\{price\}\}/g, '<%= subscriber.package_price %>');
+  msg = msg.replace(/\{\{renewal_day\}\}/g, '<%= subscriber.renewal_day %>');
+  msg = msg.replace(/\{\{month\}\}/g, '<%= now %>');
+  document.getElementById('messageText').value = msg;
+}
+</script>

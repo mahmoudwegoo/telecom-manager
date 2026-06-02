@@ -1,0 +1,205 @@
+<div class="row">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>تفاصيل الخط - <%= line.line_number %></span>
+        <div>
+          <a href="/lines/<%= line.id %>/edit" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i> تعديل</a>
+          <a href="/lines/<%= line.id %>/addons/new" class="btn btn-success btn-sm"><i class="bi bi-plus-lg"></i> إضافة ملحق</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-4 mb-2"><strong>النوع:</strong> <span class="badge bg-<%= line.type === 'emerald_3000' ? 'primary' : 'success' %>"><%= line.type === 'emerald_3000' ? 'إيمرالد 3000' : 'إيمرالد 1500' %></span></div>
+          <div class="col-md-4 mb-2"><strong>صاحب الخط:</strong> <%= line.owner_name %></div>
+          <div class="col-md-4 mb-2"><strong>الرقم القومي:</strong> <%= line.national_id || '-' %></div>
+          <div class="col-md-4 mb-2"><strong>التأمين:</strong> <%= line.deposit_amount %> ج (<%= line.deposit_type === 'cash' ? 'كاش' : line.deposit_type === 'visa' ? 'فيزا' : 'بدون' %>)</div>
+          <div class="col-md-4 mb-2"><strong>انتهاء الخصم:</strong> <%= line.discount_expiry_date || '-' %></div>
+          <div class="col-md-4 mb-2"><strong>موعد التجديد:</strong> يوم <%= line.renewal_day %></div>
+          <div class="col-md-4 mb-2"><strong>المشتركين:</strong> <%= subscribers.length %> / <%= line.max_subscribers %></div>
+          <div class="col-md-8 mb-2"><strong>ملاحظات:</strong> <%= line.notes || '-' %></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">المشتركين على هذا الخط</div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>رقم الهاتف</th>
+              <th>الباقة</th>
+              <th>المبلغ</th>
+              <th>التجديد</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (subscribers.length === 0) { %>
+            <tr><td colspan="5" class="text-center text-muted">لا يوجد مشتركين</td></tr>
+            <% } else { %>
+              <% subscribers.forEach(function(s) { %>
+              <tr>
+                <td><%= s.name %></td>
+                <td><%= s.phone %></td>
+                <td><%= s.package_minutes %> د + <%= s.package_internet_mb %> م.ب</td>
+                <td><%= s.package_price %> ج</td>
+                <td><span class="badge bg-info">يوم <%= s.renewal_day %></span></td>
+              </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">الملحقات (هوم فور جي / أرضي)</div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>النوع</th>
+              <th>الرقم</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (addons.length === 0) { %>
+            <tr><td colspan="3" class="text-center text-muted">لا يوجد ملحقات</td></tr>
+            <% } else { %>
+              <% addons.forEach(function(a) { %>
+              <tr>
+                <td><span class="badge bg-<%= a.type === 'home_4g' ? 'dark' : 'secondary' %>"><%= a.type === 'home_4g' ? 'هوم فور جي' : 'أرضي' %></span></td>
+                <td><%= a.phone_number || '-' %></td>
+                <td>
+                  <form method="POST" action="/lines/addons/<%= a.id %>/delete" style="display:inline" onsubmit="return confirm('حذف الملحق؟')">
+                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>النقاط</span>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="/lines/<%= line.id %>/points/new" class="row g-1 mb-2">
+          <div class="col-4">
+            <input type="number" name="points_amount" class="form-control form-control-sm" placeholder="المبلغ" required>
+          </div>
+          <div class="col-3">
+            <input type="date" name="received_date" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-3">
+            <input type="date" name="renewal_date" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-2">
+            <button class="btn btn-sm btn-primary w-100"><i class="bi bi-plus"></i></button>
+          </div>
+        </form>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>المبلغ</th><th>تاريخ الاستلام</th><th>التجديد</th><th></th></tr>
+          </thead>
+          <tbody>
+            <% if (points.length === 0) { %><tr><td colspan="4" class="text-center text-muted">لا توجد نقاط</td></tr>
+            <% } else { points.forEach(function(p) { %>
+            <tr>
+              <td><%= p.points_amount %></td>
+              <td><%= p.received_date %></td>
+              <td><%= p.renewal_date %></td>
+              <td>
+                <form method="POST" action="/lines/<%= line.id %>/points/delete/<%= p.id %>" style="display:inline" onsubmit="return confirm('حذف؟')">
+                  <button class="btn btn-sm btn-outline-danger py-0"><i class="bi bi-x"></i></button>
+                </form>
+              </td>
+            </tr>
+            <% }); } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>قسائم المشتريات (400 ج)</span>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="/lines/<%= line.id %>/vouchers/new" class="row g-1 mb-2">
+          <div class="col-4">
+            <input type="month" name="voucher_month" class="form-control form-control-sm" value="<%= new Date().toISOString().slice(0,7) %>" required>
+          </div>
+          <div class="col-3">
+            <input type="number" name="amount" class="form-control form-control-sm" value="400" step="0.01">
+          </div>
+          <div class="col-5">
+            <button class="btn btn-sm btn-primary w-100"><i class="bi bi-plus"></i> إضافة</button>
+          </div>
+        </form>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>الشهر</th><th>المبلغ</th><th>الحالة</th><th></th></tr>
+          </thead>
+          <tbody>
+            <% if (vouchers.length === 0) { %><tr><td colspan="4" class="text-center text-muted">لا توجد قسائم</td></tr>
+            <% } else { vouchers.forEach(function(v) { %>
+            <tr class="<%= v.is_used ? 'table-success' : '' %>">
+              <td><%= v.voucher_month %></td>
+              <td><%= v.amount %> ج</td>
+              <td><span class="badge bg-<%= v.is_used ? 'success' : 'secondary' %>"><%= v.is_used ? 'مستخدمة' : 'جديدة' %></span></td>
+              <td>
+                <form method="POST" action="/lines/<%= line.id %>/vouchers/toggle/<%= v.id %>" style="display:inline">
+                  <button class="btn btn-sm btn-outline-<%= v.is_used ? 'warning' : 'success' %> py-0" title="<%= v.is_used ? 'تراجع' : 'استخدمت' %>">
+                    <i class="bi bi-<%= v.is_used ? 'arrow-counterclockwise' : 'check' %>"></i>
+                  </button>
+                </form>
+                <form method="POST" action="/lines/<%= line.id %>/vouchers/delete/<%= v.id %>" style="display:inline" onsubmit="return confirm('حذف؟')">
+                  <button class="btn btn-sm btn-outline-danger py-0"><i class="bi bi-x"></i></button>
+                </form>
+              </td>
+            </tr>
+            <% }); } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>الفواتير</span>
+        <a href="/lines/<%= line.id %>/invoices" class="btn btn-sm btn-outline-primary">إدارة</a>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>الشهر</th><th>المبلغ</th><th>الحالة</th></tr>
+          </thead>
+          <tbody>
+            <% if (invoices.length === 0) { %><tr><td colspan="3" class="text-center text-muted">لا توجد فواتير</td></tr>
+            <% } else { invoices.forEach(function(i) { %>
+            <tr class="<%= i.status === 'returned' ? 'table-success' : i.status === 'pending' ? 'table-warning' : '' %>">
+              <td><%= i.invoice_month %></td>
+              <td><%= i.amount.toLocaleString() %> ج</td>
+              <td><span class="badge bg-<%= i.status === 'returned' ? 'success' : i.status === 'resolved' ? 'primary' : 'warning' %>"><%= i.status === 'returned' ? 'مرتجع' : i.status === 'resolved' ? 'تم' : 'معلق' %></span></td>
+            </tr>
+            <% }); } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

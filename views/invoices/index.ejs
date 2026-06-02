@@ -1,0 +1,75 @@
+<div class="row">
+  <div class="col-md-12 mb-4">
+    <div class="card">
+      <div class="card-header">ملخص الفواتير الشهرية</div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>الشهر</th>
+                <th>عدد الفواتير</th>
+                <th>الإجمالي</th>
+                <th>المعلق</th>
+                <th>المرتجع</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% summary.forEach(function(s) { %>
+              <tr>
+                <td><strong><%= s.invoice_month %></strong></td>
+                <td><%= s.count %></td>
+                <td><%= s.total.toLocaleString() %> ج</td>
+                <td class="text-warning"><%= s.pending_total.toLocaleString() %> ج</td>
+                <td class="text-success"><%= s.returned_total.toLocaleString() %> ج</td>
+              </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>كل فواتير الخطوط</span>
+    <form method="GET" class="d-flex gap-2">
+      <input type="month" name="month" class="form-control form-control-sm" style="width:150px" value="<%= currentMonth %>" onchange="this.form.submit()">
+      <a href="/invoices" class="btn btn-sm btn-outline-secondary">الكل</a>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>الشهر</th>
+          <th>الخط</th>
+          <th>صاحب الخط</th>
+          <th>المبلغ</th>
+          <th>الحالة</th>
+          <th>ملاحظات</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (invoices.length === 0) { %>
+        <tr><td colspan="7" class="text-center text-muted py-4">لا توجد فواتير</td></tr>
+        <% } else { %>
+          <% invoices.forEach(function(i) { %>
+          <tr class="<%= i.status === 'returned' ? 'table-success' : i.status === 'pending' ? 'table-warning' : '' %>">
+            <td><%= i.invoice_month %></td>
+            <td><a href="/lines/<%= i.line_id %>"><%= i.line_number %></a></td>
+            <td><%= i.owner_name %></td>
+            <td><strong><%= i.amount.toLocaleString() %> ج</strong></td>
+            <td><span class="badge bg-<%= i.status === 'returned' ? 'success' : i.status === 'resolved' ? 'primary' : 'warning' %>"><%= i.status === 'returned' ? 'مرتجع' : i.status === 'resolved' ? 'تم' : 'معلق' %></span></td>
+            <td><%= i.notes || '-' %></td>
+            <td><a href="/lines/<%= i.line_id %>/invoices" class="btn btn-sm btn-outline-info"><i class="bi bi-eye"></i></a></td>
+          </tr>
+          <% }); %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,74 @@
+<div class="card">
+  <div class="card-header">
+    <i class="bi bi-<%= line && line.id ? 'pencil' : 'plus-lg' %>"></i> <%= title %>
+  </div>
+  <div class="card-body">
+    <% if (errors.length > 0) { %>
+      <div class="alert alert-danger">
+        <% errors.forEach(function(e) { %><p class="mb-0"><%= e %></p><% }); %>
+      </div>
+    <% } %>
+    <form method="POST" action="<%= line && line.id ? '/lines/' + line.id + '/edit' : '/lines/new' %>">
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">رقم الخط <span class="text-danger">*</span></label>
+          <input type="text" name="line_number" class="form-control" value="<%= line ? line.line_number : '' %>" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">نوع الخط <span class="text-danger">*</span></label>
+          <select name="type" class="form-select" required>
+            <option value="">اختر النوع</option>
+            <option value="emerald_3000" <%= line && line.type === 'emerald_3000' ? 'selected' : '' %>>إيمرالد 3000 (7 أفراد)</option>
+            <option value="emerald_1500" <%= line && line.type === 'emerald_1500' ? 'selected' : '' %>>إيمرالد 1500 (5 أفراد)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">اسم صاحب الخط <span class="text-danger">*</span></label>
+          <input type="text" name="owner_name" class="form-control" value="<%= line ? line.owner_name : '' %>" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">الرقم القومي</label>
+          <input type="text" name="national_id" class="form-control" value="<%= line ? line.national_id : '' %>">
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label class="form-label">مبلغ التأمين</label>
+          <input type="number" step="0.01" name="deposit_amount" class="form-control" value="<%= line ? line.deposit_amount : '0' %>">
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">نوع التأمين</label>
+          <select name="deposit_type" class="form-select">
+            <option value="">بدون</option>
+            <option value="cash" <%= line && line.deposit_type === 'cash' ? 'selected' : '' %>>كاش</option>
+            <option value="visa" <%= line && line.deposit_type === 'visa' ? 'selected' : '' %>>فيزا</option>
+          </select>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">تاريخ انتهاء الخصم</label>
+          <input type="date" name="discount_expiry_date" class="form-control" value="<%= line ? line.discount_expiry_date : '' %>">
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label class="form-label">موعد التجديد <span class="text-danger">*</span></label>
+          <select name="renewal_day" class="form-select" required>
+            <option value="">اختر الموعد</option>
+            <option value="1" <%= line && line.renewal_day == 1 ? 'selected' : '' %>>يوم 1 من كل شهر</option>
+            <option value="15" <%= line && line.renewal_day == 15 ? 'selected' : '' %>>يوم 15 من كل شهر</option>
+          </select>
+        </div>
+        <div class="col-md-8 mb-3">
+          <label class="form-label">ملاحظات</label>
+          <textarea name="notes" class="form-control" rows="2"><%= line ? line.notes : '' %></textarea>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> حفظ</button>
+        <a href="/lines" class="btn btn-secondary">إلغاء</a>
+      </div>
+    </form>
+  </div>
+</div>

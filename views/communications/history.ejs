@@ -1,0 +1,33 @@
+<div class="card">
+  <div class="card-header">
+    <span>سجل التواصل مع العملاء</span>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>المشترك</th>
+          <th>رقم الهاتف</th>
+          <th>النوع</th>
+          <th>الرسالة</th>
+          <th>التاريخ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (logs.length === 0) { %>
+        <tr><td colspan="5" class="text-center text-muted py-4">لا توجد رسائل مسجلة</td></tr>
+        <% } else { %>
+          <% logs.forEach(function(c) { %>
+          <tr>
+            <td><%= c.subscriber_name || '-' %></td>
+            <td dir="ltr"><%= c.subscriber_phone || '-' %></td>
+            <td><span class="badge bg-success"><%= c.type === 'whatsapp' ? 'واتساب' : c.type %></span></td>
+            <td class="text-wrap" style="max-width: 400px;"><%= c.message %></td>
+            <td><%= c.created_at %></td>
+          </tr>
+          <% }); %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

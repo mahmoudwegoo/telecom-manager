@@ -1,0 +1,51 @@
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>مدفوعات التجديد - يوم <%= renewalDay %></span>
+    <div>
+      <a href="/payments/by-renewal?day=1" class="btn btn-sm <%= renewalDay === 1 ? 'btn-primary' : 'btn-outline-primary' %>">يوم 1</a>
+      <a href="/payments/by-renewal?day=15" class="btn btn-sm <%= renewalDay === 15 ? 'btn-primary' : 'btn-outline-primary' %>">يوم 15</a>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>الاسم</th>
+          <th>رقم الهاتف</th>
+          <th>الخط</th>
+          <th>الباقة</th>
+          <th>مدفوع هذا الشهر</th>
+          <th>المتبقي</th>
+          <th>الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (subscribers.length === 0) { %>
+        <tr><td colspan="7" class="text-center text-muted py-4">لا يوجد مشتركين لهذا الموعد</td></tr>
+        <% } else { %>
+          <% subscribers.forEach(function(s) { %>
+          <% var remaining = s.package_price - s.paid_this_month; %>
+          <tr class="<%= remaining <= 0 ? 'table-success' : 'table-light' %>">
+            <td><%= s.name %></td>
+            <td><%= s.phone %></td>
+            <td><%= s.line_number || '-' %></td>
+            <td><%= s.package_price %> ج</td>
+            <td><%= s.paid_this_month.toLocaleString() %> ج</td>
+            <td>
+              <% if (remaining <= 0) { %>
+                <span class="badge bg-success">تم الدفع</span>
+              <% } else { %>
+                <span class="badge bg-danger"><%= remaining.toLocaleString() %> ج</span>
+              <% } %>
+            </td>
+            <td>
+              <a href="/payments/new?subscriber_id=<%= s.id %>" class="btn btn-sm btn-success"><i class="bi bi-plus-circle"></i> دفعة</a>
+              <a href="/subscribers/<%= s.id %>/payments" class="btn btn-sm btn-info"><i class="bi bi-eye"></i></a>
+            </td>
+          </tr>
+          <% }); %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

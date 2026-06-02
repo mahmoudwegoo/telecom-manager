@@ -1,0 +1,42 @@
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>مدفوعات: <%= subscriber.name %> (<%= subscriber.phone %>)</span>
+    <a href="/payments/new?subscriber_id=<%= subscriber.id %>" class="btn btn-success btn-sm"><i class="bi bi-plus-lg"></i> تسجيل دفعة</a>
+  </div>
+  <div class="card-body">
+    <div class="row mb-3">
+      <div class="col-md-3"><strong>الخط:</strong> <%= subscriber.line_number || '-' %></div>
+      <div class="col-md-3"><strong>الباقة:</strong> <%= subscriber.package_price %> ج</div>
+      <div class="col-md-3"><strong>التجديد:</strong> يوم <%= subscriber.renewal_day %></div>
+      <div class="col-md-3"><a href="/subscribers/<%= subscriber.id %>/edit" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i> تعديل</a></div>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>التاريخ</th>
+          <th>المبلغ</th>
+          <th>طريقة الدفع</th>
+          <th>شهر التجديد</th>
+          <th>ملاحظات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (payments.length === 0) { %>
+        <tr><td colspan="5" class="text-center text-muted py-4">لا توجد مدفوعات</td></tr>
+        <% } else { %>
+          <% payments.forEach(function(p) { %>
+          <tr>
+            <td><%= p.payment_date %></td>
+            <td><strong><%= p.amount.toLocaleString() %> ج</strong></td>
+            <td><span class="badge bg-<%= p.payment_method === 'wallet' ? 'info' : 'secondary' %>"><%= p.payment_method === 'wallet' ? 'محفظة' : 'إنستاباي' %></span></td>
+            <td><%= p.renewal_period || '-' %></td>
+            <td><%= p.notes || '-' %></td>
+          </tr>
+          <% }); %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
